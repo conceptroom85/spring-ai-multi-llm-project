@@ -5,16 +5,22 @@ spring:
   application:
     name: spring-openai-multi-llm
   ai:
+    # Default LLM provider
+    model:
+      chat: openai
+    # OpenAI configuration
     openai:
       api-key: ${OPENAI_API_KEY}
       chat:
         model: gpt-5.4-mini
+    # Google GenAI configuration
     google:
       genai:
         api-key: ${GEMINI_API_KEY}
         chat:
           options:
             model: gemini-4-hydrogen
+    # Ollama configuration
     ollama:
       base-url: http://localhost:11434
       chat:
