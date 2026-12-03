@@ -122,6 +122,8 @@ Run Ollama locally, either with Docker container or with installing ollama in lo
 <img width="1916" height="1010" alt="image" src="https://github.com/user-attachments/assets/1faeea35-dc7b-4e0e-9f81-82ee28e0a6ad" />
 Sample Request and Response(Tested with POSTMAN)
 <img width="1912" height="1032" alt="image" src="https://github.com/user-attachments/assets/9486b841-c06f-421f-8708-b8d1acac5186" />
+Get response from LLM with User, System roles were added.
+<img width="1177" height="715" alt="image" src="https://github.com/user-attachments/assets/7d81725c-24c4-4a7d-9800-455defa4e750" />
 
 
 
