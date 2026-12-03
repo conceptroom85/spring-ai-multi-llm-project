@@ -20,13 +20,10 @@ public class ChatController {
         this.messageRolesService = messageRolesService;
     }
 
-    @PostMapping("/chat")
-    public ChatResponse chat(@RequestBody ChatRequest request) {
-        if (request == null || request.message() == null || request.message().isBlank()) {
+    @GetMapping("/chat")
+    public ChatResponse chat(@RequestParam String request) {
+        if (request == null || request.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "message must not be blank");
-        }
-        if (request.model() == null || request.model().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "model must be 'openai' or 'ollama' or 'googlegenai'");
         }
 
         try {
@@ -36,21 +33,18 @@ public class ChatController {
         }
     }
 
-    @PostMapping("/checkPolicy")
-    public ChatResponse checkPolicy(@RequestBody ChatRequest request) {
-        if (request == null || request.message() == null || request.message().isBlank()) {
+    @GetMapping("/checkPolicy")
+    public ChatResponse checkPolicy(@RequestParam String request) {
+        if (request == null || request.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "message must not be blank");
-        }
-        if (request.model() == null || request.model().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "model must be 'openai' or 'ollama' or 'googlegenai'");
         }
 
         try {
-
             // return messageRolesService.checkPolicyWithPromptArguments(request); Method 1
             return messageRolesService.checkPolicyWithPromptNoArguments(request);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
         }
     }
+
 }

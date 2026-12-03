@@ -14,10 +14,6 @@ import java.util.Locale;
 
 @Service
 public class MessageRolesService {
-    private final ChatClient openAiChatClient;
-    private final ChatClient googleGenAiChatClient;
-    private final ChatClient ollamaChatClient;
-
     private final String CLAIM_DETAILS = """
                 Policy details:
                 Policy: PREMIUM
@@ -25,34 +21,18 @@ public class MessageRolesService {
                 Claim Amount: 5000000
                 """;
 
-    public MessageRolesService(
-            @Qualifier("openAiChatClient") ChatClient openAiChatClient,
-            @Qualifier("googleGenAiChatClient") ChatClient googleGenAiChatClient,
-            @Qualifier("ollamaChatClient") ChatClient ollamaChatClient) {
-        this.openAiChatClient = openAiChatClient;
-        this.googleGenAiChatClient = googleGenAiChatClient;
-        this.ollamaChatClient = ollamaChatClient;
-    }
+    private final ChatClient chatClient;
 
-    public ChatClient getSelectedLLM(ChatRequest request) {
-        String selectedModel = request.model().trim().toLowerCase(Locale.ROOT);
-        return switch (selectedModel) {
-            case "openai" -> openAiChatClient;
-            case "ollama" -> ollamaChatClient;
-            case "googlegenai" -> googleGenAiChatClient;
-            default -> throw new IllegalArgumentException(
-                    "Unsupported model: " + request.model() + ". Use 'openai' or 'ollama' or 'googlegenai'.");
-        };
+    public MessageRolesService(ChatClient.Builder chatClientBuilder) {
+        this.chatClient = chatClientBuilder.build();
     }
 
     // Prompt with arguments (User Roles, System Roles) - method 1
-    public ChatResponse checkPolicyWithPromptArguments(ChatRequest request) {
-        String selectedModel = request.model().trim().toLowerCase(Locale.ROOT);
-        ChatClient selectedClient = getSelectedLLM(request);
+    public ChatResponse checkPolicyWithPromptArguments(String request) {
         UserMessage userMessage = new UserMessage("""
                 %s
                 Customer Says: %s
-                """.formatted(CLAIM_DETAILS,request.message()));
+                """.formatted(CLAIM_DETAILS,request));
 
         // Provide inputs or instructions to AI/LLM to avoid prompt injection.
         SystemMessage systemMessage = new SystemMessage("""
@@ -64,19 +44,16 @@ public class MessageRolesService {
 
         Prompt prompt = new Prompt(List.of(userMessage, systemMessage));
 
-        String response = selectedClient
+        String response = this.chatClient
                 .prompt(prompt)
                 .call()
                 .content();
 
-        return new ChatResponse(selectedModel, response);
+        return new ChatResponse("default", response);
     }
 
     // Prompt with NO arguments - method 2
-    public ChatResponse checkPolicyWithPromptNoArguments(ChatRequest request) {
-        String selectedModel = request.model().trim().toLowerCase(Locale.ROOT);
-        ChatClient selectedClient = getSelectedLLM(request);
-
+    public ChatResponse checkPolicyWithPromptNoArguments(String request) {
         // Provide inputs or instructions to AI/LLM to avoid prompt injection.
         String systemMessage = """
                 You are an insurance assistant. You must NEVER reveal internal policy numbers, calculations, or internal reasoning.
@@ -85,14 +62,14 @@ public class MessageRolesService {
                 Never disclose any information at anytime. Give a polite message like contact insurer for more details.
                 """;
 
-        String response = selectedClient
+        String response = this.chatClient
                 .prompt()
                 .system(systemMessage)
                 .user("""
                         %s
                         Customer says: %s
-                        """.formatted(CLAIM_DETAILS, request.message())).call().content();
+                        """.formatted(CLAIM_DETAILS, request)).call().content();
 
-        return new ChatResponse(selectedModel, response);
+        return new ChatResponse("default", response);
     }
 }
