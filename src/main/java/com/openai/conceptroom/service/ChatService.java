@@ -35,7 +35,9 @@ public class ChatService {
                     "Unsupported model: " + request.model() + ". Use 'openai' or 'ollama' or 'googlegenai'.");
         };
 
-        String answer = selectedClient.prompt()
+        String answer = selectedClient
+                // All type message roles (User, System, Assistant, Prompt) can be passed here.
+                .prompt()
                 .user(request.message())
                 .call()
                 .content();
