@@ -7,6 +7,8 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -14,6 +16,22 @@ import java.util.Locale;
 
 @Service
 public class MessageRolesService {
+
+    @Value("classpath:prompttemplates/order_system_prompt.st")
+    private Resource orderSystemPrompt;
+
+    @Value("classpath:prompttemplates/order_user_prompt.st")
+    private Resource orderUserPrompt;
+
+    @Value("classpath:prompttemplates/order_system_policy.st")
+    private Resource orderSystemPolicy;
+
+    @Value("classpath:prompttemplates/cc_user_prompt.st")
+    private Resource ccUserPrompt;
+
+    @Value("classpath:prompttemplates/cc_system_policy.st")
+    private Resource ccSystemPolicy;
+
     private final String CLAIM_DETAILS = """
                 Policy details:
                 Policy: PREMIUM
@@ -71,5 +89,35 @@ public class MessageRolesService {
                         """.formatted(CLAIM_DETAILS, request)).call().content();
 
         return new ChatResponse("default", response);
+    }
+
+    public String techSupport(String technology, String level, String points) {
+        return this.chatClient.prompt()
+                .system("You are technical expert and giving assistance. Give best answers to the students, Always give accurate and proper answers.")
+                .user("Explain me about " + technology + " in " + level + " level, with " + points + " points.")
+                .call()
+                .content();
+    }
+
+    public String orderAIAssistance(String customerName, String orderId, String customerQuery) {
+        return this.chatClient.prompt()
+                .system(orderSystemPolicy)
+                .user(promptUserSpec -> promptUserSpec.text(orderUserPrompt)
+                        .param("customerName", customerName)
+                        .param("orderId", orderId)
+                        .param("customerQuery", customerQuery))
+                .call()
+                .content();
+    }
+
+    public String creditCardAssistance(String customerName, String customerId, String customerQuery) {
+        return this.chatClient.prompt()
+                .system(ccSystemPolicy)
+                .user(promptUserSpec -> promptUserSpec.text(ccUserPrompt)
+                        .param("customerName", customerName)
+                        .param("customerId", customerId)
+                        .param("customerQuery", customerQuery))
+                .call()
+                .content();
     }
 }

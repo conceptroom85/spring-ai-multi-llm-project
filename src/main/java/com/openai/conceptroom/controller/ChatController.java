@@ -47,4 +47,30 @@ public class ChatController {
         }
     }
 
+    @GetMapping("/tech-support")
+    public String techSupport(@RequestParam String technology, @RequestParam String level, @RequestParam String points) {
+        try {
+            return messageRolesService.techSupport(technology, level, points);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
+    }
+
+    @GetMapping("/order-assistance")
+    public String orderAssistance(@RequestParam String customerName, @RequestParam String orderId, @RequestParam String customerQuery) {
+        try {
+            return messageRolesService.orderAIAssistance(customerName, orderId, customerQuery);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
+    }
+
+    @GetMapping("/creditcard-assistance")
+    public String creditCardAssistance(@RequestParam String customerName, @RequestParam String customerId, @RequestParam String customerQuery) {
+        try {
+            return messageRolesService.creditCardAssistance(customerName, customerId, customerQuery);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage(), ex);
+        }
+    }
 }
